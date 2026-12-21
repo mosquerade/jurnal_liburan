@@ -3,18 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jurnal Liburan Santri - Dashboard Interaktif</title>
-    <!-- Tailwind CSS -->
+    <title>Jurnal Liburan Santri - DSR</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js untuk Grafik Pengisian Jurnal -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -24,15 +20,13 @@
                         arabic: ['"Amiri"', 'serif'],
                     },
                     colors: {
-                        emerald: {
-                            850: '#064e3b',
-                            950: '#022c22',
-                        }
+                        emerald: { 850: '#064e3b', 950: '#022c22' }
                     }
                 }
             }
-        }
+        };
     </script>
+
     <style>
         body {
             background-color: #f8fafc;
@@ -43,9 +37,7 @@
             background-color: #064e3b;
             background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2310b981' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
         }
-        .fade-in {
-            animation: fadeIn 0.35s ease-out forwards;
-        }
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -64,59 +56,49 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Header Section -->
+    <!-- HEADER -->
     <header class="islamic-pattern text-white shadow-lg border-b-4 border-amber-400">
         <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2 text-amber-300 text-sm font-medium mb-1">
+                    <div class="text-amber-300 text-sm font-medium mb-1">
                         <span class="font-arabic text-lg">السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</span>
                     </div>
-                    <p id="institution-name" class="text-amber-300 font-bold text-xs sm:text-sm uppercase tracking-wider mb-1">
-                        Pondok Pesantren / Sekolah
-                    </p>
-                    <h1 id="app-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
                         <span class="bg-amber-400 text-emerald-950 p-2 rounded-xl shadow-inner">
                             <i data-lucide="book-open-check" class="w-6 h-6"></i>
                         </span>
-                        <span id="app-title-text">Jurnal Liburan Santri</span>
+                        Jurnal Liburan Santri DSR
                     </h1>
                     <p class="text-emerald-100 text-xs sm:text-sm mt-1.5 max-w-xl">
                         Pantau ibadah, tilawah, dan kegiatan bermanfaat selama liburan di rumah. Data tersimpan aman dan bersifat pribadi.
                     </p>
-                    <!-- Badge Periode Liburan -->
                     <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-950/60 border border-emerald-400/30 text-amber-200 text-xs font-semibold">
                         <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-amber-300"></i>
                         <span>Periode Liburan: <strong id="holiday-period-text">20 Des 2026 – 2 Jan 2027</strong></span>
                     </div>
                 </div>
 
-                <!-- Badge Status Disembunyikan, Tombol Setup Terkunci PIN Admin & Tombol Panduan -->
-                <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                <div class="flex items-center gap-2 self-start sm:self-center">
                     <div id="connection-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="connection-text">Mode Simulasi</span>
                     </div>
-                    <button id="btn-open-setup" onclick="requestSetupModal()" class="flex items-center gap-1.5 bg-amber-400/15 hover:bg-amber-400/25 active:scale-95 transition text-amber-200 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300/30 backdrop-blur-sm">
-                        <i data-lucide="settings" class="w-4 h-4 text-amber-300"></i>
-                        <span>Setup Google Sheet</span>
-                    </button>
                     <button onclick="openGuideModal()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 transition text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 backdrop-blur-sm">
                         <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
-                        <span>Panduan Jurnal</span>
+                        <span>Panduan Mengisi Jurnal</span>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
+    <!-- MAIN -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
 
-        <!-- Stepper Progress Indicator -->
+        <!-- STEPPER -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <div class="grid grid-cols-3 gap-2 text-center">
                 <div id="step-ind-1" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm border border-emerald-200 transition">
@@ -134,10 +116,8 @@
             </div>
         </div>
 
-        <!-- VIEW 1: IDENTITAS SANTRI (DROPDOWN) & GRAFIK PENGISIAN JURNAL -->
+        <!-- VIEW 1 -->
         <div id="view-select-student" class="space-y-6 fade-in">
-            
-            <!-- Kartu Identitas Santri -->
             <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
                 <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
                     <div>
@@ -153,50 +133,28 @@
                 </div>
 
                 <form onsubmit="handleSelectStudentSubmit(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                    <!-- Dropdown 1: Pilih Kelas -->
                     <div class="md:col-span-5">
-                        <label for="dropdown-kelas" class="block text-sm font-bold text-slate-700 mb-2">
-                            1. Pilih Kelas
-                        </label>
+                        <label for="dropdown-kelas" class="block text-sm font-bold text-slate-700 mb-2">1. Pilih Kelas</label>
                         <div class="relative">
-                            <select 
-                                id="dropdown-kelas" 
-                                onchange="onClassDropdownChange()"
-                                required
-                                class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer"
-                            >
+                            <select id="dropdown-kelas" onchange="onClassDropdownChange()" required class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer">
                                 <option value="">-- Memuat daftar kelas... --</option>
                             </select>
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         </div>
                     </div>
 
-                    <!-- Dropdown 2: Pilih Nama Santri -->
                     <div class="md:col-span-5">
-                        <label for="dropdown-santri" class="block text-sm font-bold text-slate-700 mb-2">
-                            2. Pilih Nama Santri
-                        </label>
+                        <label for="dropdown-santri" class="block text-sm font-bold text-slate-700 mb-2">2. Pilih Nama Santri</label>
                         <div class="relative">
-                            <select 
-                                id="dropdown-santri" 
-                                disabled
-                                required
-                                class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-not-allowed"
-                            >
+                            <select id="dropdown-santri" disabled required class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-400 focus:outline-none cursor-not-allowed">
                                 <option value="">-- Pilih kelas terlebih dahulu --</option>
                             </select>
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         </div>
                     </div>
 
-                    <!-- Tombol Lanjut -->
                     <div class="md:col-span-2">
-                        <button 
-                            type="submit" 
-                            id="btn-lanjut-pin"
-                            disabled
-                            class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
-                        >
+                        <button type="submit" id="btn-lanjut-pin" disabled class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
                             <span>Lanjut</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
@@ -204,7 +162,6 @@
                 </form>
             </section>
 
-            <!-- Kartu Grafik Pengisian Jurnal -->
             <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
                     <div>
@@ -223,15 +180,13 @@
                         </span>
                     </div>
                 </div>
-
                 <div class="relative w-full h-72">
                     <canvas id="journalChart"></canvas>
                 </div>
             </section>
-
         </div>
 
-        <!-- VIEW 2: VERIFIKASI PIN PRIVASI SANTRI -->
+        <!-- VIEW 2 -->
         <section id="view-verify-pin" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8 max-w-lg mx-auto fade-in">
             <button onclick="backToStudentSelection()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-700 mb-5 transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -242,31 +197,18 @@
                 <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
                     <i data-lucide="shield-check" class="w-7 h-7"></i>
                 </div>
-                <span id="pin-student-class" class="inline-block px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full mb-1.5">Kelas 7A</span>
-                <h2 id="pin-student-name" class="text-xl font-extrabold text-slate-900">Ahmad Fauzan</h2>
-                <p id="pin-instruction-text" class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
+                <span id="pin-student-class" class="inline-block px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full mb-1.5">-</span>
+                <h2 id="pin-student-name" class="text-xl font-extrabold text-slate-900">-</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
                     Masukkan <strong>PIN Pribadi (4-6 angka)</strong> agar jurnalmu tidak bisa dibuka atau diubah oleh santri lain.
                 </p>
             </div>
 
             <form onsubmit="handlePinSubmit(event)" class="space-y-4">
                 <div>
-                    <label for="pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 text-center">
-                        PIN Rahasia Santri
-                    </label>
-                    <input 
-                        type="password" 
-                        id="pin-input" 
-                        inputmode="numeric" 
-                        pattern="[0-9]{4,6}" 
-                        maxlength="6" 
-                        required
-                        placeholder="••••"
-                        class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3.5 px-4 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-                    >
-                    <p id="pin-hint-box" class="text-[11px] text-center text-slate-500 mt-2">
-                        Belum pernah membuat PIN? Masukkan 4-6 angka baru yang mudah diingat untuk membuat PIN pertamamu.
-                    </p>
+                    <label for="pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5 text-center">PIN Rahasia Santri</label>
+                    <input type="password" id="pin-input" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="••••" class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3.5 px-4 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                    <p id="pin-hint-box" class="text-[11px] text-center text-slate-500 mt-2"></p>
                 </div>
 
                 <button type="submit" id="btn-verify-pin" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
@@ -276,19 +218,15 @@
             </form>
         </section>
 
-        <!-- VIEW 3: DASHBOARD & FORM JURNAL HARIAN SANTRI -->
+        <!-- VIEW 3 -->
         <section id="view-journal-dashboard" class="hidden space-y-6 fade-in">
-            
-            <!-- Active Santri Profile Banner -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div id="active-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-lg flex items-center justify-center shadow">
-                        AF
-                    </div>
+                    <div id="active-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-lg flex items-center justify-center shadow">--</div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 id="active-student-name" class="font-extrabold text-slate-900 text-base sm:text-lg">Ahmad Fauzan</h2>
-                            <span id="active-student-class" class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">7A</span>
+                            <h2 id="active-student-name" class="font-extrabold text-slate-900 text-base sm:text-lg">-</h2>
+                            <span id="active-student-class" class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">-</span>
                         </div>
                         <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                             <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
@@ -302,7 +240,6 @@
                 </button>
             </div>
 
-            <!-- Personal Stats Summary -->
             <div class="grid grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
                     <div class="flex items-center gap-2 text-emerald-600 mb-1">
@@ -327,228 +264,84 @@
                 </div>
             </div>
 
-            <!-- Main Grid: Form Input + Riwayat Pribadi -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                
-                <!-- Form Pengisian Jurnal -->
                 <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
                     <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
                         <h3 class="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
                             <i data-lucide="pen-tool" class="w-5 h-5 text-emerald-600"></i>
                             Catat Jurnal Hari Ini
                         </h3>
-                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-                            Mutaba'ah Yaumiyah
-                        </span>
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">Mutaba'ah Yaumiyah</span>
                     </div>
 
                     <form id="journal-form" onsubmit="submitJournal(event)" class="space-y-5">
-                        <!-- Tanggal (dibatasi sesuai pengaturan periode liburan) -->
                         <div>
                             <label for="journal-date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Tanggal Jurnal <span id="form-period-hint" class="text-emerald-700 font-semibold normal-case">(Otomatis Hari Ini)</span>
+                                Tanggal Jurnal <span class="text-emerald-700 font-semibold normal-case">(20 Des 2026 – 2 Jan 2027)</span>
                             </label>
-                            <input 
-                                type="date" 
-                                id="journal-date" 
-                                required
-                                readonly
-                                class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 cursor-not-allowed focus:outline-none"
-                            >
-                            <p id="date-lock-warning" class="hidden text-xs text-rose-600 font-semibold mt-1.5"></p>
+                            <input type="date" id="journal-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                         </div>
 
-                        <!-- Checklist Sholat 5 Waktu -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                                Sholat Wajib 5 Waktu (Berjamaah / Tepat Waktu)
-                            </label>
-                            <div class="grid grid-cols-5 gap-2">
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" name="sholat" value="Subuh" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold block">Subuh</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" name="sholat" value="Dzuhur" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold block">Dzuhur</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" name="sholat" value="Ashar" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold block">Ashar</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" name="sholat" value="Maghrib" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold block">Maghrib</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" name="sholat" value="Isya" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold block">Isya</span>
-                                    </div>
-                                </label>
-                            </div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Sholat Wajib 5 Waktu (Berjamaah / Tepat Waktu)</label>
+                            <div id="sholat-checklist" class="grid grid-cols-5 gap-2"></div>
                         </div>
 
-                        <!-- Amalan Sunnah & Bakti Orang Tua -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                                Amalan Sunnah & Bakti Orang Tua
-                            </label>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Amalan Sunnah & Bakti Orang Tua</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <label class="cursor-pointer">
                                     <input type="checkbox" id="amalan-dhuha" class="prayer-checkbox sr-only">
                                     <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
+                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0"><i data-lucide="check" class="w-3 h-3"></i></div>
                                         <span class="text-xs font-bold">Sholat Dhuha</span>
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="checkbox" id="amalan-dzikir" class="prayer-checkbox sr-only">
                                     <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
+                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0"><i data-lucide="check" class="w-3 h-3"></i></div>
                                         <span class="text-xs font-bold">Dzikir Pagi/Petang</span>
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="checkbox" id="amalan-birrul" class="prayer-checkbox sr-only">
                                     <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
+                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0"><i data-lucide="check" class="w-3 h-3"></i></div>
                                         <span class="text-xs font-bold">Bantu Orang Tua</span>
                                     </div>
                                 </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" id="amalan-tahajud" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold">Sholat Tahajud</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" id="amalan-witir" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold">Sholat Witir</span>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="checkbox" id="amalan-puasa" class="prayer-checkbox sr-only">
-                                    <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-2.5 transition hover:border-emerald-300">
-                                        <div class="check-circle w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-transparent shrink-0">
-                                            <i data-lucide="check" class="w-3 h-3"></i>
-                                        </div>
-                                        <span class="text-xs font-bold">Puasa Sunnah</span>
-                                    </div>
-                                </label>
                             </div>
                         </div>
 
-                        <!-- Tilawah Al-Qur'an -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-100">
                             <div>
-                                <label for="tilawah-pages" class="block text-xs font-bold text-emerald-900 mb-1">
-                                    Tilawah Al-Qur'an (Jumlah Halaman)
-                                </label>
-                                <input 
-                                    type="number" 
-                                    id="tilawah-pages" 
-                                    min="0" 
-                                    max="604" 
-                                    value="2"
-                                    required
-                                    class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                >
+                                <label for="tilawah-pages" class="block text-xs font-bold text-emerald-900 mb-1">Tilawah Al-Qur'an (Jumlah Halaman)</label>
+                                <input type="number" id="tilawah-pages" min="0" max="604" value="2" required class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div>
-                                <label for="tilawah-surah" class="block text-xs font-bold text-emerald-900 mb-1">
-                                    Keterangan Surat / Juz
-                                </label>
-                                <input 
-                                    type="text" 
-                                    id="tilawah-surah" 
-                                    placeholder="Contoh: Juz 30 / Al-Kahfi"
-                                    class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                >
+                                <label for="tilawah-surah" class="block text-xs font-bold text-emerald-900 mb-1">Keterangan Surat / Juz</label>
+                                <input type="text" id="tilawah-surah" placeholder="Contoh: Juz 30 / Al-Kahfi" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
 
-                        <!-- Mood / Perasaan Hari Ini -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                                Perasaan Hari Ini
-                            </label>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Perasaan Hari Ini</label>
                             <div class="grid grid-cols-5 gap-2" id="mood-selector">
-                                <button type="button" onclick="selectMood('Senang', this)" class="mood-btn active flex flex-col items-center p-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition">
-                                    <span class="text-xl mb-0.5">😊</span>
-                                    <span class="text-[11px] font-bold">Senang</span>
-                                </button>
-                                <button type="button" onclick="selectMood('Semangat', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition">
-                                    <span class="text-xl mb-0.5">🔥</span>
-                                    <span class="text-[11px] font-bold">Semangat</span>
-                                </button>
-                                <button type="button" onclick="selectMood('Tenang', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition">
-                                    <span class="text-xl mb-0.5">😌</span>
-                                    <span class="text-[11px] font-bold">Tenang</span>
-                                </button>
-                                <button type="button" onclick="selectMood('Lelah', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition">
-                                    <span class="text-xl mb-0.5">😴</span>
-                                    <span class="text-[11px] font-bold">Lelah</span>
-                                </button>
-                                <button type="button" onclick="selectMood('Rindu Pondok', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition">
-                                    <span class="text-xl mb-0.5">🕌</span>
-                                    <span class="text-[11px] font-bold text-center leading-tight">Rindu Pondok</span>
-                                </button>
+                                <button type="button" onclick="selectMood('Senang', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition"><span class="text-xl mb-0.5">😊</span><span class="text-[11px] font-bold">Senang</span></button>
+                                <button type="button" onclick="selectMood('Semangat', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition"><span class="text-xl mb-0.5">🔥</span><span class="text-[11px] font-bold">Semangat</span></button>
+                                <button type="button" onclick="selectMood('Tenang', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition"><span class="text-xl mb-0.5">😌</span><span class="text-[11px] font-bold">Tenang</span></button>
+                                <button type="button" onclick="selectMood('Lelah', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition"><span class="text-xl mb-0.5">😴</span><span class="text-[11px] font-bold">Lelah</span></button>
+                                <button type="button" onclick="selectMood('Rindu Pondok', this)" class="mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition"><span class="text-xl mb-0.5">🕌</span><span class="text-[11px] font-bold text-center leading-tight">Rindu Pondok</span></button>
                             </div>
                             <input type="hidden" id="selected-mood" value="Senang">
                         </div>
 
-                        <!-- Cerita / Refleksi Liburan -->
                         <div>
-                            <label for="journal-story" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Cerita Kegiatan & Refleksi Hari Ini
-                            </label>
-                            <textarea 
-                                id="journal-story" 
-                                rows="4" 
-                                required
-                                placeholder="Ceritakan kebaikan yang kamu lakukan hari ini, membantu orang tua, membaca buku, atau pelajaran berharga selama liburan..."
-                                class="w-full p-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-                            ></textarea>
+                            <label for="journal-story" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Cerita Kegiatan & Refleksi Hari Ini</label>
+                            <textarea id="journal-story" rows="4" required placeholder="Ceritakan kebaikan yang kamu lakukan hari ini, membantu orang tua, membaca buku, atau pelajaran berharga selama liburan..." class="w-full p-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
                         </div>
 
-                        <!-- Submit Button -->
                         <button type="submit" id="btn-submit-journal" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             <span>Simpan Jurnal ke Sistem</span>
@@ -556,122 +349,26 @@
                     </form>
                 </div>
 
-                <!-- Riwayat Jurnal Pribadi Santri -->
                 <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                        <div>
-                            <h3 class="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
-                                <i data-lucide="history" class="w-5 h-5 text-amber-500"></i>
-                                Riwayat Jurnalmu
-                            </h3>
-                            <p class="text-[11px] text-slate-500">Hanya menampilkan catatan milikmu sendiri</p>
-                        </div>
+                    <div class="mb-4 pb-3 border-b border-slate-100">
+                        <h3 class="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                            <i data-lucide="history" class="w-5 h-5 text-amber-500"></i>
+                            Riwayat Jurnalmu
+                        </h3>
+                        <p class="text-[11px] text-slate-500">Hanya menampilkan catatan milikmu sendiri</p>
                     </div>
-
-                    <div id="personal-history-list" class="space-y-3 overflow-y-auto max-h-[620px] pr-1 flex-1">
-                        <!-- Rendered dynamically -->
-                    </div>
+                    <div id="personal-history-list" class="space-y-3 overflow-y-auto max-h-[620px] pr-1 flex-1"></div>
                 </div>
             </div>
         </section>
-
     </main>
 
-    <!-- Footer -->
     <footer class="mt-auto py-6 text-center text-xs text-slate-500 border-t border-slate-200/60 bg-white/60">
-        <p id="footer-info" class="font-semibold text-slate-600">Sistem Jurnal Liburan Santri • Periode 20 Des 2026 – 2 Jan 2027</p>
-        <p class="mt-1">Setiap catatan santri dilindungi PIN pribadi untuk menjaga privasi.</p>
+        <p class="font-semibold text-slate-600">Jurnal Liburan Santri @ Ponpes Daarus Sunnah Rangkasbitung</p>
+        <p class="mt-1">Semester Ganjil Tahun Ajaran 2026/2027</p>
     </footer>
 
-    <!-- MODAL VERIFIKASI PIN ADMIN -->
-    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
-            <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-5 h-5 text-amber-300"></i>
-                    <h3 class="font-extrabold text-base">Akses Admin / Pengelola</h3>
-                </div>
-                <button onclick="closeAdminPinModal()" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form onsubmit="handleAdminPinSubmit(event)" class="p-6 space-y-4">
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    Menu <strong>Setup Google Sheet</strong> khusus untuk pengelola/admin. Masukkan PIN Admin untuk melanjutkan.
-                </p>
-                <div>
-                    <label for="admin-pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                        PIN Admin
-                    </label>
-                    <input 
-                        type="password" 
-                        id="admin-pin-input" 
-                        required
-                        placeholder="Masukkan PIN Admin"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                    >
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAdminPinModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">
-                        Verifikasi
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL SETUP GOOGLE SHEET (ADMIN) -->
-    <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
-            <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="database" class="w-5 h-5 text-amber-300"></i>
-                    <h3 class="font-extrabold text-base sm:text-lg">Setup Koneksi Google Sheet</h3>
-                </div>
-                <button onclick="closeSetupModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <form onsubmit="saveSetupUrl(event)" class="p-6 space-y-4">
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Tempelkan URL <strong>Web App Google Apps Script</strong> (berakhiran <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-700 font-semibold">/exec</code>). Nama lembaga, periode liburan, dan data santri akan otomatis dibaca dari Google Sheet.
-                </p>
-
-                <div>
-                    <label for="gas-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                        URL Web App Google Apps Script
-                    </label>
-                    <input 
-                        type="url" 
-                        id="gas-url-input" 
-                        required
-                        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                    >
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="resetToSimulation()" class="px-3.5 py-2 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl border border-amber-200 transition">
-                        Pakai Mode Simulasi
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeSetupModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">
-                            Simpan & Muat Data
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL PANDUAN MENGISI JURNAL -->
+    <!-- MODAL PANDUAN -->
     <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
             <div class="islamic-pattern text-white px-6 py-4 flex items-center justify-between">
@@ -679,259 +376,202 @@
                     <i data-lucide="book-open" class="w-5 h-5 text-amber-300"></i>
                     <h3 class="font-extrabold text-base sm:text-lg">Panduan Mengisi Jurnal Liburan</h3>
                 </div>
-                <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
             <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
                 <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-amber-900">
                     <p class="font-bold">Periode Pengisian Jurnal</p>
-                    <p class="mt-0.5">Jurnal liburan diisi setiap hari selama periode <strong id="guide-period-text">20 Des 2026 – 2 Jan 2027</strong>.</p>
+                    <p class="mt-0.5">Jurnal liburan diisi setiap hari selama periode <strong>20 Desember 2026 – 2 Januari 2027</strong> (14 hari).</p>
                 </div>
                 <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                     <p class="font-bold text-slate-900 mb-1">1. Pilih Kelas & Nama Santri</p>
-                    <p class="text-slate-600">Pilih kelasmu pada menu dropdown pertama, lalu pilih namamu pada dropdown kedua dan klik <strong>Lanjut</strong>.</p>
+                    <p class="text-slate-600">Pilih kelasmu, pilih namamu, lalu klik <strong>Lanjut</strong>.</p>
                 </div>
                 <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                     <p class="font-bold text-slate-900 mb-1">2. Buat atau Masukkan PIN Rahasia</p>
-                    <p class="text-slate-600">Jika baru pertama kali mengisi, buat PIN 4–6 angka yang mudah diingat. Jika sudah pernah, masukkan PIN yang sama agar jurnalmu tetap aman.</p>
-                </div>
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                    <p class="font-bold text-slate-900 mb-1">3. Lengkapi Mutaba'ah & Cerita Hari Ini</p>
-                    <p class="text-slate-600">Pilih tanggal, centang sholat wajib 5 waktu serta amalan sunnah/bantu orang tua, isi jumlah halaman tilawah, pilih perasaan hari ini, lalu tulis cerita kegiatanmu.</p>
+                    <p class="text-slate-600">Gunakan 4–6 angka yang sama untuk membuka kembali jurnalmu.</p>
                 </div>
                 <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
-                    <p class="font-bold text-emerald-900 mb-1">4. Simpan & Kunci Sesi</p>
-                    <p class="text-emerald-800">Klik <strong>Simpan Jurnal ke Sistem</strong> untuk merekam laporan ke riwayat pribadimu, lalu klik <strong>Selesai & Kunci Jurnal</strong> jika sudah selesai.</p>
+                    <p class="font-bold text-emerald-900 mb-1">3. Simpan & Kunci Sesi</p>
+                    <p class="text-emerald-800">Klik <strong>Simpan Jurnal ke Sistem</strong> lalu <strong>Selesai & Kunci Jurnal</strong>.</p>
                 </div>
             </div>
-
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-                <button onclick="closeGuideModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition">
-                    Mengerti, Tutup
-                </button>
+                <button onclick="closeGuideModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition">Mengerti, Tutup</button>
             </div>
         </div>
     </div>
 
-    <!-- APPLICATION LOGIC -->
     <script>
-        const DEFAULT_GAS_URL = "-- Paste ID Appscript disini --";
-
-        const HOLIDAY_PERIOD = {
-            start: "2026-12-20",
-            end: "2027-01-02",
-            label: "20 Des 2026 – 2 Jan 2027"
-        };
+        // =====================================================================
+        // CONFIG & CONSTANTS
+        // =====================================================================
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwXvJFHpyOfc6s53Ld_COuK3H2-QDXkMolZPK27d8E2I62Y_urFrMgOVtsGtqGo-Z6h/exec";
+        const HOLIDAY_PERIOD = { start: "2026-12-20", end: "2027-01-02", label: "20 Des 2026 – 2 Jan 2027" };
+        const CLASS_ORDER = ["MSW", "MSU"];
+        const SHOLAT_LIST = ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"];
+        const MOOD_EMOJI = { Senang: "😊", Semangat: "🔥", Tenang: "😌", Lelah: "😴", "Rindu Pondok": "🕌" };
 
         const DEMO_STUDENTS = [
-            { id: "S001", kelas: "7A", nama: "Ahmad Fauzan Al-Ghifari", hasPin: true },
-            { id: "S002", kelas: "7A", nama: "Muhammad Zaki Pratama", hasPin: false },
-            { id: "S003", kelas: "7A", nama: "Rizky Ramadhan", hasPin: false },
-            { id: "S004", kelas: "7B", nama: "Aisyah Humaira", hasPin: false },
-            { id: "S005", kelas: "7B", nama: "Nabila Syifa Azzahra", hasPin: false },
-            { id: "S006", kelas: "8A", nama: "Abdullah Azzam", hasPin: false },
-            { id: "S007", kelas: "8A", nama: "Fathurrahman Hakim", hasPin: false },
-            { id: "S008", kelas: "8B", nama: "Fatimah Az-Zahra", hasPin: false },
-            { id: "S009", kelas: "9A", nama: "Salman Al-Farisi", hasPin: false },
-            { id: "S010", kelas: "9B", nama: "Khadijah Al-Kubra", hasPin: false }
+            { id: "262172", kelas: "1 MSW", nama: "Abudzar Al Ghifari", hasPin: false },
+            { id: "262164", kelas: "1 MSW", nama: "Almer Bakhtiar", hasPin: true },
+            { id: "252145", kelas: "2 MSW", nama: "Bastian Haikal Nugraha", hasPin: false },
+            { id: "243151", kelas: "3 MSU", nama: "Zaidan Sandy Jabbar", hasPin: false }
         ];
 
-        let gasUrl = localStorage.getItem('jurnal_santri_gas_url') || DEFAULT_GAS_URL;
-        let adminPinFromSheet = '9999';
-        let isAdminUnlocked = false;
+        // =====================================================================
+        // STATE
+        // =====================================================================
+        const gasUrl = localStorage.getItem('jurnal_santri_gas_url') || DEFAULT_GAS_URL;
+        const isLiveApi = Boolean(gasUrl && gasUrl.startsWith('https://script.google.com'));
+
         let studentsData = [];
         let journalCountsByClass = {};
+        let totalJournalsFromApi = null;
         let chartInstance = null;
         let selectedStudent = null;
         let verifiedPin = null;
         let studentJournals = [];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // =====================================================================
+        // HELPERS
+        // =====================================================================
+        function sortClasses(classes) {
+            return [...new Set(classes)]
+                .filter(Boolean)
+                .sort((a, b) => {
+                    const [numA, tierA] = a.trim().split(/\s+/);
+                    const [numB, tierB] = b.trim().split(/\s+/);
+                    const idxA = CLASS_ORDER.indexOf(tierA);
+                    const idxB = CLASS_ORDER.indexOf(tierB);
+                    if (idxA !== idxB) return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+                    return Number(numA) - Number(numB);
+                });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+
+        function formatTanggalIndo(dateStr) {
+            if (!dateStr) return '-';
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${parts[2]} ${bulan[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+        }
+
+        function setButtonLoading(btn, loading, label) {
+            if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+            btn.disabled = loading;
+            btn.innerHTML = loading
+                ? `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${label}</span>`
+                : btn.dataset.origHtml;
             lucide.createIcons();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-rose-700 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const iconName = { success: 'check-circle-2', error: 'alert-circle', info: 'info' }[type] || 'info';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold fade-in ${palette[type] || palette.info}`;
+            const icon = document.createElement('i');
+            icon.setAttribute('data-lucide', iconName);
+            icon.className = 'w-4 h-4 shrink-0';
+
+            const span = document.createElement('span');
+            span.textContent = message;
+
+            toast.append(icon, span);
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // =====================================================================
+        // INIT & UI
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSholatChecklist();
             applyHolidayPeriod();
             updateConnectionBadge();
+            lucide.createIcons();
             loadStudents();
         });
 
-        function setSetupButtonVisible(visible) {
-            const btnSetup = document.getElementById('btn-open-setup');
-            if (!btnSetup) return;
-            btnSetup.classList.toggle('hidden', !visible);
-        }
-
-        function requestSetupModal() {
-            if (isAdminUnlocked) {
-                openSetupModal();
-                return;
-            }
-            document.getElementById('admin-pin-input').value = '';
-            document.getElementById('admin-pin-modal').classList.remove('hidden');
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-        }
-
-        function closeAdminPinModal() {
-            document.getElementById('admin-pin-modal').classList.add('hidden');
-        }
-
-        function handleAdminPinSubmit(e) {
-            e.preventDefault();
-            const inputPin = document.getElementById('admin-pin-input').value.trim();
-            if (inputPin === String(adminPinFromSheet).trim()) {
-                isAdminUnlocked = true;
-                closeAdminPinModal();
-                openSetupModal();
-                showToast('Verifikasi PIN Admin berhasil.', 'success');
-            } else {
-                showToast('PIN Admin salah! Fitur setup khusus pengelola.', 'error');
-            }
-        }
-
-        function openSetupModal() {
-            document.getElementById('gas-url-input').value = gasUrl || '';
-            document.getElementById('setup-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeSetupModal() {
-            document.getElementById('setup-modal').classList.add('hidden');
-        }
-
-        function saveSetupUrl(e) {
-            e.preventDefault();
-            const urlVal = document.getElementById('gas-url-input').value.trim();
-            if (!urlVal.startsWith('https://script.google.com')) {
-                showToast('URL harus diawali https://script.google.com', 'error');
-                return;
-            }
-            gasUrl = urlVal;
-            localStorage.setItem('jurnal_santri_gas_url', gasUrl);
-            closeSetupModal();
-            updateConnectionBadge();
-            loadStudents();
-            showToast('URL Google Sheet tersimpan! Memuat ulang data...', 'success');
-        }
-
-        function resetToSimulation() {
-            gasUrl = '';
-            localStorage.removeItem('jurnal_santri_gas_url');
-            closeSetupModal();
-            updateConnectionBadge();
-            loadStudents();
-            showToast('Beralih ke Mode Simulasi.', 'info');
-        }
-
-        function applySettingsFromSheet(settings) {
-            if (!settings) return;
-
-            if (settings.pinAdmin) {
-                adminPinFromSheet = String(settings.pinAdmin).trim();
-            }
-
-            const instEl = document.getElementById('institution-name');
-            if (instEl && settings.namaLembaga) {
-                instEl.textContent = settings.namaLembaga;
-            }
-
-            const titleTextEl = document.getElementById('app-title-text');
-            if (titleTextEl && settings.judulJurnal) {
-                titleTextEl.textContent = settings.judulJurnal;
-            }
-
-            if (settings.judulJurnal || settings.namaLembaga) {
-                const j = settings.judulJurnal || 'Jurnal Liburan Santri';
-                const l = settings.namaLembaga || '';
-                document.title = l ? `${j} - ${l}` : j;
-            }
-
-            if (settings.tanggalMulai) HOLIDAY_PERIOD.start = settings.tanggalMulai;
-            if (settings.tanggalSelesai) HOLIDAY_PERIOD.end = settings.tanggalSelesai;
-            if (settings.labelPeriode) HOLIDAY_PERIOD.label = settings.labelPeriode;
-
-            applyHolidayPeriod();
+        function renderSholatChecklist() {
+            const container = document.getElementById('sholat-checklist');
+            container.innerHTML = SHOLAT_LIST.map(name => `
+                <label class="cursor-pointer">
+                    <input type="checkbox" name="sholat" value="${name}" class="prayer-checkbox sr-only">
+                    <div class="border border-slate-200 rounded-xl p-2.5 text-center transition hover:border-emerald-300">
+                        <div class="check-circle w-5 h-5 rounded-full border border-slate-300 mx-auto mb-1 flex items-center justify-center text-transparent">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span class="text-xs font-bold block">${name}</span>
+                    </div>
+                </label>
+            `).join('');
         }
 
         function applyHolidayPeriod() {
-            const periodEl = document.getElementById("holiday-period-text");
-            if (periodEl) periodEl.textContent = HOLIDAY_PERIOD.label;
-
-            const formHintEl = document.getElementById("form-period-hint");
-            if (formHintEl) formHintEl.textContent = `(${HOLIDAY_PERIOD.label} • Hanya Hari Ini)`;
-
-            const guidePeriodEl = document.getElementById("guide-period-text");
-            if (guidePeriodEl) guidePeriodEl.textContent = HOLIDAY_PERIOD.label;
-
-            const footerInfoEl = document.getElementById("footer-info");
-            const titleText = document.getElementById("app-title-text")?.textContent || "Jurnal Liburan Santri";
-            if (footerInfoEl) footerInfoEl.textContent = `${titleText} • Periode ${HOLIDAY_PERIOD.label}`;
-
-            const dateInput = document.getElementById("journal-date");
-            const btnSubmit = document.getElementById("btn-submit-journal");
-            const warningEl = document.getElementById("date-lock-warning");
-            if (!dateInput) return;
+            document.getElementById('holiday-period-text').textContent = HOLIDAY_PERIOD.label;
+            const dateInput = document.getElementById('journal-date');
+            dateInput.min = HOLIDAY_PERIOD.start;
+            dateInput.max = HOLIDAY_PERIOD.end;
 
             const now = new Date();
-            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
-            // Kunci nilai, min, dan max hanya ke hari ini
-            dateInput.min = todayStr;
-            dateInput.max = todayStr;
-            dateInput.value = todayStr;
-
-            // Cek apakah hari ini berada di dalam periode liburan
-            if (todayStr < HOLIDAY_PERIOD.start || todayStr > HOLIDAY_PERIOD.end) {
-                if (btnSubmit) {
-                    btnSubmit.disabled = true;
-                    btnSubmit.classList.add("opacity-50", "cursor-not-allowed");
-                }
-                if (warningEl) {
-                    warningEl.textContent = `Pengisian jurnal hanya dibuka selama periode ${HOLIDAY_PERIOD.label}.`;
-                    warningEl.classList.remove("hidden");
-                }
-            } else {
-                if (btnSubmit) {
-                    btnSubmit.disabled = false;
-                    btnSubmit.classList.remove("opacity-50", "cursor-not-allowed");
-                }
-                if (warningEl) warningEl.classList.add("hidden");
-            }
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            dateInput.value = today < HOLIDAY_PERIOD.start ? HOLIDAY_PERIOD.start : (today > HOLIDAY_PERIOD.end ? HOLIDAY_PERIOD.end : today);
         }
 
         function updateConnectionBadge() {
             const badge = document.getElementById('connection-badge');
-            if (!badge) return;
-            if (gasUrl && gasUrl.startsWith('https://script.google.com')) {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Terhubung Google Sheet</span>`;
+            const dot = document.getElementById('connection-dot');
+            const text = document.getElementById('connection-text');
+            if (isLiveApi) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'Terhubung Google Sheet';
             } else {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Mode Simulasi</span>`;
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                text.textContent = 'Mode Simulasi';
             }
+            badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
         }
 
-        // =========================================================================
-        // 1. MEMUAT DATA PENGATURAN, KELAS, SANTRI & STATISTIK GRAFIK
-        // =========================================================================
+        // =====================================================================
+        // DATA & CHART
+        // =====================================================================
         async function loadStudents() {
             const btnRefresh = document.getElementById('btn-refresh-students');
             btnRefresh.classList.add('animate-spin');
 
-            if (gasUrl && gasUrl.startsWith('https://script.google.com')) {
+            if (isLiveApi) {
                 try {
-                    const response = await fetch(`${gasUrl}?action=getStudents`);
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = JSON.parse(await response.text());
-                    if (result.status === 'success' && Array.isArray(result.students)) {
-                        studentsData = result.students;
-                        journalCountsByClass = result.journalCounts || {};
-                        if (result.settings) {
-                            applySettingsFromSheet(result.settings);
-                        }
-                    } else {
+                    const res = await fetch(`${gasUrl}?action=getStudents`);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const result = await res.json();
+                    if (result.status !== 'success' || !Array.isArray(result.students)) {
                         throw new Error(result.message || 'Gagal memuat data');
                     }
-                } catch (error) {
-                    console.error('Detail error fetch Google Sheet:', error);
+                    studentsData = result.students;
+                    journalCountsByClass = result.journalCounts || {};
+                    totalJournalsFromApi = typeof result.totalJournals === 'number' ? result.totalJournals : null;
+                } catch (err) {
+                    console.error(err);
                     showToast('Gagal mengambil data dari server, menampilkan data contoh.', 'error');
                     loadDemoDataAndStats();
                 }
@@ -946,23 +586,22 @@
 
         function loadDemoDataAndStats() {
             studentsData = [...DEMO_STUDENTS];
-            const allDemoJournals = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
-            journalCountsByClass = { '7A': 5, '7B': 3, '8A': 4, '8B': 2, '9A': 3, '9B': 1 };
-            Object.values(allDemoJournals).flat().forEach(j => {
-                if (j.kelas) journalCountsByClass[j.kelas] = (journalCountsByClass[j.kelas] || 0);
+            const allDemo = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
+            const counts = {};
+            Object.values(allDemo).flat().forEach(j => {
+                if (j && j.kelas) counts[j.kelas] = (counts[j.kelas] || 0) + 1;
             });
+            journalCountsByClass = counts;
+            totalJournalsFromApi = null;
         }
 
-        function syncStudentsFromSheet() {
-            loadStudents();
-        }
+        function syncStudentsFromSheet() { loadStudents(); }
 
         function populateClassDropdown() {
             const selectKelas = document.getElementById('dropdown-kelas');
-            const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))].sort();
-
+            const classes = sortClasses(studentsData.map(s => s.kelas));
             selectKelas.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
-                uniqueClasses.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
+                classes.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
 
             const selectSantri = document.getElementById('dropdown-santri');
             selectSantri.innerHTML = `<option value="">-- Pilih kelas terlebih dahulu --</option>`;
@@ -977,47 +616,32 @@
             const btnLanjut = document.getElementById('btn-lanjut-pin');
 
             if (!kelas) {
-                selectSantri.innerHTML = `<option value="">-- Pilih kelas terlebih dahulu --</option>`;
-                selectSantri.disabled = true;
-                selectSantri.className = "w-full appearance-none pl-4 pr-10 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-400 focus:outline-none cursor-not-allowed";
-                btnLanjut.disabled = true;
+                populateClassDropdown();
                 return;
             }
 
-            const filtered = studentsData
-                .filter(s => s.kelas === kelas)
-                .sort((a, b) => a.nama.localeCompare(b.nama));
-
+            const filtered = studentsData.filter(s => s.kelas === kelas).sort((a, b) => a.nama.localeCompare(b.nama));
             selectSantri.innerHTML = `<option value="">-- Pilih Nama Santri (${filtered.length} santri) --</option>` +
                 filtered.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)}</option>`).join('');
-
             selectSantri.disabled = false;
             selectSantri.className = "w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer";
-            
-            selectSantri.onchange = () => {
-                btnLanjut.disabled = !selectSantri.value;
-            };
+            selectSantri.onchange = () => { btnLanjut.disabled = !selectSantri.value; };
             btnLanjut.disabled = true;
         }
 
         function handleSelectStudentSubmit(e) {
             e.preventDefault();
-            const studentId = document.getElementById('dropdown-santri').value;
-            if (!studentId) return;
-            chooseStudent(studentId);
+            const id = document.getElementById('dropdown-santri').value;
+            if (id) chooseStudent(id);
         }
 
-        // =========================================================================
-        // GRAFIK PENGISIAN JURNAL (CHART.JS)
-        // =========================================================================
         function renderJournalChart() {
-            const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))].sort();
-            const studentCounts = uniqueClasses.map(k => studentsData.filter(s => s.kelas === k).length);
-            const journalCounts = uniqueClasses.map(k => journalCountsByClass[k] || 0);
+            const classes = sortClasses(studentsData.map(s => s.kelas));
+            const studentCounts = classes.map(k => studentsData.filter(s => s.kelas === k).length);
+            const journalCounts = classes.map(k => Number(journalCountsByClass[k]) || 0);
 
-            const totalSantri = studentsData.length;
-            const totalJurnal = Object.values(journalCountsByClass).reduce((a, b) => a + b, 0);
-            document.getElementById('dash-total-santri').textContent = totalSantri;
+            const totalJurnal = totalJournalsFromApi ?? Object.values(journalCountsByClass).reduce((a, b) => a + (Number(b) || 0), 0);
+            document.getElementById('dash-total-santri').textContent = studentsData.length;
             document.getElementById('dash-total-jurnal').textContent = totalJurnal;
 
             const ctx = document.getElementById('journalChart').getContext('2d');
@@ -1026,67 +650,37 @@
             chartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: uniqueClasses.map(k => `Kelas ${k}`),
+                    labels: classes.map(k => `Kelas ${k}`),
                     datasets: [
-                        {
-                            label: 'Jumlah Santri',
-                            data: studentCounts,
-                            backgroundColor: '#cbd5e1',
-                            borderRadius: 6,
-                            barPercentage: 0.7
-                        },
-                        {
-                            label: 'Jurnal Terisi',
-                            data: journalCounts,
-                            backgroundColor: '#059669',
-                            borderRadius: 6,
-                            barPercentage: 0.7
-                        }
+                        { label: 'Jumlah Santri', data: studentCounts, backgroundColor: '#cbd5e1', borderRadius: 6, barPercentage: 0.7 },
+                        { label: 'Jurnal Terisi', data: journalCounts, backgroundColor: '#059669', borderRadius: 6, barPercentage: 0.7 }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600', size: 12 }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { stepSize: 1 }
-                        }
-                    }
+                    plugins: { legend: { position: 'top', labels: { font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600', size: 12 } } } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
                 }
             });
         }
 
-        // =========================================================================
-        // 2. VERIFIKASI PIN PRIVASI SANTRI
-        // =========================================================================
+        // =====================================================================
+        // PIN & JOURNAL
+        // =====================================================================
         function chooseStudent(studentId) {
             selectedStudent = studentsData.find(s => s.id === studentId);
             if (!selectedStudent) return;
-
-            setSetupButtonVisible(false);
 
             document.getElementById('pin-student-class').textContent = `Kelas ${selectedStudent.kelas}`;
             document.getElementById('pin-student-name').textContent = selectedStudent.nama;
             document.getElementById('pin-input').value = '';
 
             const localPins = JSON.parse(localStorage.getItem('demo_santri_pins') || '{}');
-            const hasLocalPin = localPins[selectedStudent.id] || selectedStudent.hasPin;
-
-            const hintBox = document.getElementById('pin-hint-box');
-            if (hasLocalPin) {
-                hintBox.innerHTML = `<span class="text-emerald-700 font-semibold">Akun ini sudah memiliki PIN.</span> Masukkan PIN pribadimu untuk membuka jurnal.`;
-            } else {
-                hintBox.innerHTML = `Belum pernah membuat PIN? Masukkan <strong>4-6 angka baru</strong> yang mudah diingat untuk mengunci jurnalmu.`;
-            }
+            const hasPin = Boolean(localPins[selectedStudent.id] || selectedStudent.hasPin);
+            document.getElementById('pin-hint-box').innerHTML = hasPin
+                ? `<span class="text-emerald-700 font-semibold">Akun ini sudah memiliki PIN.</span> Masukkan PIN pribadimu untuk membuka jurnal.`
+                : `Belum pernah membuat PIN? Masukkan <strong>4-6 angka baru</strong> yang mudah diingat untuk mengunci jurnalmu.`;
 
             switchView('view-verify-pin', 2);
             setTimeout(() => document.getElementById('pin-input').focus(), 100);
@@ -1095,37 +689,26 @@
         function backToStudentSelection() {
             selectedStudent = null;
             verifiedPin = null;
-            setSetupButtonVisible(true);
             switchView('view-select-student', 1);
         }
 
         async function handlePinSubmit(e) {
             e.preventDefault();
-            const pinInput = document.getElementById('pin-input').value.trim();
-            if (pinInput.length < 4) {
-                showToast('PIN minimal harus 4 angka!', 'error');
-                return;
-            }
+            const pin = document.getElementById('pin-input').value.trim();
+            if (pin.length < 4) return showToast('PIN minimal harus 4 angka!', 'error');
 
             const btn = document.getElementById('btn-verify-pin');
-            const originalHTML = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi...</span>`;
-            lucide.createIcons();
+            setButtonLoading(btn, true, 'Memverifikasi...');
 
-            if (gasUrl && gasUrl.startsWith('https://script.google.com')) {
+            if (isLiveApi) {
                 try {
-                    const response = await fetch(gasUrl, {
+                    const res = await fetch(gasUrl, {
                         method: 'POST',
-                        body: JSON.stringify({
-                            action: 'verifyOrSetPin',
-                            studentId: selectedStudent.id,
-                            pin: pinInput
-                        })
+                        body: JSON.stringify({ action: 'verifyOrSetPin', studentId: selectedStudent.id, pin })
                     });
-                    const result = JSON.parse(await response.text());
+                    const result = await res.json();
                     if (result.status === 'success') {
-                        verifiedPin = pinInput;
+                        verifiedPin = pin;
                         studentJournals = result.journals || [];
                         openJournalDashboard();
                         showToast(`Ahlan wa Sahlan, ${selectedStudent.nama}!`, 'success');
@@ -1137,50 +720,37 @@
                     showToast('Terjadi kesalahan koneksi ke server.', 'error');
                 }
             } else {
-                const localPins = JSON.parse(localStorage.getItem('demo_santri_pins') || '{}');
-                if (!localPins['S001']) localPins['S001'] = '1234';
-
-                if (!localPins[selectedStudent.id]) {
-                    localPins[selectedStudent.id] = pinInput;
-                    localStorage.setItem('demo_santri_pins', JSON.stringify(localPins));
-                    verifiedPin = pinInput;
+                const pins = JSON.parse(localStorage.getItem('demo_santri_pins') || '{}');
+                if (!pins[selectedStudent.id]) {
+                    pins[selectedStudent.id] = pin;
+                    localStorage.setItem('demo_santri_pins', JSON.stringify(pins));
+                    verifiedPin = pin;
                     loadDemoJournals();
                     openJournalDashboard();
-                    showToast('PIN baru berhasil dibuat! Jurnalmu sekarang terkunci aman.', 'success');
-                } else if (localPins[selectedStudent.id] === pinInput) {
-                    verifiedPin = pinInput;
+                    showToast('PIN baru berhasil dibuat!', 'success');
+                } else if (pins[selectedStudent.id] === pin) {
+                    verifiedPin = pin;
                     loadDemoJournals();
                     openJournalDashboard();
                     showToast(`Selamat datang kembali, ${selectedStudent.nama}!`, 'success');
                 } else {
-                    showToast('PIN salah! Kamu tidak bisa membuka jurnal milik santri lain.', 'error');
+                    showToast('PIN salah!', 'error');
                 }
             }
 
-            btn.disabled = false;
-            btn.innerHTML = originalHTML;
-            lucide.createIcons();
+            setButtonLoading(btn, false, '');
         }
 
         function loadDemoJournals() {
-            const allDemoJournals = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
-            if (!allDemoJournals[selectedStudent.id]) {
-                allDemoJournals[selectedStudent.id] = [];
-            }
-            studentJournals = allDemoJournals[selectedStudent.id];
+            const allDemo = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
+            studentJournals = allDemo[selectedStudent.id] || [];
         }
 
-        // =========================================================================
-        // 3. DASHBOARD, INPUT JURNAL & RIWAYAT PRIBADI
-        // =========================================================================
         function openJournalDashboard() {
-            setSetupButtonVisible(false);
-
-            const initials = selectedStudent.nama.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+            const initials = selectedStudent.nama.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
             document.getElementById('active-avatar').textContent = initials;
             document.getElementById('active-student-name').textContent = selectedStudent.nama;
             document.getElementById('active-student-class').textContent = `Kelas ${selectedStudent.kelas}`;
-
             applyHolidayPeriod();
             renderPersonalHistory();
             switchView('view-journal-dashboard', 3);
@@ -1192,71 +762,58 @@
             studentJournals = [];
             document.getElementById('journal-form').reset();
             applyHolidayPeriod();
-            setSetupButtonVisible(true);
             switchView('view-select-student', 1);
             renderJournalChart();
             showToast('Sesi jurnal telah dikunci kembali.', 'info');
         }
 
-        function selectMood(moodValue, btnElement) {
+        function selectMood(moodValue, btnEl) {
             document.getElementById('selected-mood').value = moodValue;
-            document.querySelectorAll('.mood-btn').forEach(btn => {
-                btn.className = "mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition";
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.className = 'mood-btn flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition';
             });
-            btnElement.className = "mood-btn active flex flex-col items-center p-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition";
+            btnEl.className = 'mood-btn flex flex-col items-center p-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 transition';
         }
 
         async function submitJournal(e) {
             e.preventDefault();
             if (!selectedStudent || !verifiedPin) return;
-            const now = new Date();
-            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-            const selectedDate = document.getElementById('journal-date').value;
 
-            if (selectedDate !== todayStr) {
-                showToast('Jurnal hanya bisa diisi untuk hari ini!', 'error');
-                applyHolidayPeriod();
-                return;
-            }
             const sholatList = Array.from(document.querySelectorAll('input[name="sholat"]:checked')).map(cb => cb.value);
-
-            const journalPayload = {
+            const isFirstJournal = studentJournals.length === 0;
+            if (isFirstJournal) {
+                journalCountsByClass[selectedStudent.kelas] = (Number(journalCountsByClass[selectedStudent.kelas]) || 0) + 1;
+                if (typeof totalJournalsFromApi === 'number') totalJournalsFromApi += 1;
+}
+            const payload = {
                 action: 'saveJournal',
                 studentId: selectedStudent.id,
                 pin: verifiedPin,
                 kelas: selectedStudent.kelas,
                 nama: selectedStudent.nama,
                 tanggal: document.getElementById('journal-date').value,
-                sholatList: sholatList,
+                sholatList,
                 sholatCount: sholatList.length,
                 dhuha: document.getElementById('amalan-dhuha').checked,
                 dzikir: document.getElementById('amalan-dzikir').checked,
                 birrul: document.getElementById('amalan-birrul').checked,
-                tahajud: document.getElementById('amalan-tahajud').checked,
-                witir: document.getElementById('amalan-witir').checked,
-                puasaSunnah: document.getElementById('amalan-puasa').checked,
-                tilawahPages: parseInt(document.getElementById('tilawah-pages').value) || 0,
+                tilawahPages: parseInt(document.getElementById('tilawah-pages').value, 10) || 0,
                 tilawahSurah: document.getElementById('tilawah-surah').value.trim(),
                 mood: document.getElementById('selected-mood').value,
                 cerita: document.getElementById('journal-story').value.trim()
             };
 
             const btn = document.getElementById('btn-submit-journal');
-            const origHTML = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan Jurnal...</span>`;
-            lucide.createIcons();
+            setButtonLoading(btn, true, 'Menyimpan Jurnal...');
 
-            if (gasUrl && gasUrl.startsWith('https://script.google.com')) {
+            if (isLiveApi) {
                 try {
-                    const response = await fetch(gasUrl, {
-                        method: 'POST',
-                        body: JSON.stringify(journalPayload)
-                    });
-                    const result = JSON.parse(await response.text());
+                    const res = await fetch(gasUrl, { method: 'POST', body: JSON.stringify(payload) });
+                    const result = await res.json();
                     if (result.status === 'success') {
                         studentJournals = result.journals || [];
-                        journalCountsByClass[selectedStudent.kelas] = (journalCountsByClass[selectedStudent.kelas] || 0) + 1;
+                        journalCountsByClass[selectedStudent.kelas] = (Number(journalCountsByClass[selectedStudent.kelas]) || 0) + 1;
+                        if (typeof totalJournalsFromApi === 'number') totalJournalsFromApi += 1;
                         renderPersonalHistory();
                         resetJournalInputs();
                         showToast('Barakallah! Jurnal berhasil disimpan.', 'success');
@@ -1268,73 +825,53 @@
                     showToast('Gagal terhubung ke server saat menyimpan.', 'error');
                 }
             } else {
-                const allDemoJournals = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
-                if (!allDemoJournals[selectedStudent.id]) allDemoJournals[selectedStudent.id] = [];
-                allDemoJournals[selectedStudent.id].unshift({ id: 'JRN-' + Date.now(), ...journalPayload });
-                localStorage.setItem('demo_santri_journals', JSON.stringify(allDemoJournals));
-
-                studentJournals = allDemoJournals[selectedStudent.id];
-                journalCountsByClass[selectedStudent.kelas] = (journalCountsByClass[selectedStudent.kelas] || 0) + 1;
+                const allDemo = JSON.parse(localStorage.getItem('demo_santri_journals') || '{}');
+                allDemo[selectedStudent.id] = [{ id: 'JRN-' + Date.now(), ...payload }, ...(allDemo[selectedStudent.id] || [])];
+                localStorage.setItem('demo_santri_journals', JSON.stringify(allDemo));
+                studentJournals = allDemo[selectedStudent.id];
+                journalCountsByClass[selectedStudent.kelas] = (Number(journalCountsByClass[selectedStudent.kelas]) || 0) + 1;
                 renderPersonalHistory();
                 resetJournalInputs();
                 showToast('Jurnal tersimpan (Mode Simulasi)!', 'success');
             }
 
-            btn.disabled = false;
-            btn.innerHTML = origHTML;
-            lucide.createIcons();
+            setButtonLoading(btn, false, '');
         }
 
         function resetJournalInputs() {
             document.getElementById('journal-story').value = '';
             document.getElementById('tilawah-surah').value = '';
-            document.querySelectorAll('input[name="sholat"]').forEach(cb => cb.checked = false);
-            document.getElementById('amalan-dhuha').checked = false;
-            document.getElementById('amalan-dzikir').checked = false;
-            document.getElementById('amalan-birrul').checked = false;
-            document.getElementById('amalan-tahajud').checked = false;
-            document.getElementById('amalan-witir').checked = false;
-            document.getElementById('amalan-puasa').checked = false;
+            document.querySelectorAll('input[name="sholat"]').forEach(cb => { cb.checked = false; });
+            ['amalan-dhuha', 'amalan-dzikir', 'amalan-birrul'].forEach(id => { document.getElementById(id).checked = false; });
         }
 
         function renderPersonalHistory() {
             const container = document.getElementById('personal-history-list');
             const totalDays = studentJournals.length;
-            const totalTilawah = studentJournals.reduce((sum, item) => sum + (Number(item.tilawahPages) || 0), 0);
-            const totalPrayers = studentJournals.reduce((sum, item) => sum + (Number(item.sholatCount) || 0), 0);
-            const prayerPct = totalDays > 0 ? Math.round((totalPrayers / (totalDays * 5)) * 100) : 0;
+            const totalTilawah = studentJournals.reduce((s, i) => s + (Number(i.tilawahPages) || 0), 0);
+            const totalPrayers = studentJournals.reduce((s, i) => s + (Number(i.sholatCount) || 0), 0);
 
             document.getElementById('stat-days').textContent = totalDays;
             document.getElementById('stat-tilawah').textContent = totalTilawah;
-            document.getElementById('stat-prayer').textContent = prayerPct;
+            document.getElementById('stat-prayer').textContent = totalDays > 0 ? Math.round((totalPrayers / (totalDays * 5)) * 100) : 0;
 
-            if (studentJournals.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 my-auto">
-                        <p class="font-bold text-sm text-slate-700">Belum Ada Catatan Jurnal</p>
-                        <p class="text-xs text-slate-500 mt-1">Yuk isi jurnal harian pertamamu di formulir samping!</p>
-                    </div>
-                `;
+            if (!totalDays) {
+                container.innerHTML = `<div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 my-auto"><p class="font-bold text-sm text-slate-700">Belum Ada Catatan Jurnal</p><p class="text-xs text-slate-500 mt-1">Yuk isi jurnal harian pertamamu di formulir samping!</p></div>`;
                 return;
             }
-
-            const moodEmojiMap = { 'Senang': '😊', 'Semangat': '🔥', 'Tenang': '😌', 'Lelah': '😴', 'Rindu Pondok': '🕌' };
 
             container.innerHTML = studentJournals.map(item => `
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">${formatTanggalIndo(item.tanggal)}</span>
-                        <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${moodEmojiMap[item.mood] || '😊'} ${item.mood}</span>
+                        <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${MOOD_EMOJI[item.mood] || '😊'} ${escapeHtml(item.mood)}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                         <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">Sholat: ${item.sholatCount}/5</span>
-                        <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Tilawah: ${item.tilawahPages} Hal ${item.tilawahSurah ? `(${item.tilawahSurah})` : ''}</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Tilawah: ${item.tilawahPages} Hal ${item.tilawahSurah ? `(${escapeHtml(item.tilawahSurah)})` : ''}</span>
                         ${item.dhuha ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Dhuha</span>` : ''}
                         ${item.birrul ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Bantu Ortu</span>` : ''}
-                        ${item.tahajud ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Tahajud</span>` : ''}
-                        ${item.witir ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Witir</span>` : ''}
-                        ${item.puasaSunnah ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Puasa Sunnah</span>` : ''}
-                        </div>
+                    </div>
                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-slate-100">"${escapeHtml(item.cerita)}"</p>
                 </div>
             `).join('');
@@ -1342,22 +879,20 @@
 
         function switchView(viewId, stepNumber) {
             ['view-select-student', 'view-verify-pin', 'view-journal-dashboard'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.toggle('hidden', id !== viewId);
             });
-            document.getElementById(viewId).classList.remove('hidden');
-
             for (let i = 1; i <= 3; i++) {
                 const el = document.getElementById(`step-ind-${i}`);
                 const circle = el.querySelector('span:first-child');
                 if (i === stepNumber) {
-                    el.className = "flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm border border-emerald-200 transition";
-                    circle.className = "w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs";
+                    el.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm border border-emerald-200 transition';
+                    circle.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs';
                 } else if (i < stepNumber) {
-                    el.className = "flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl text-emerald-700 font-semibold text-xs sm:text-sm border border-transparent transition";
-                    circle.className = "w-6 h-6 rounded-full bg-emerald-200 text-emerald-800 flex items-center justify-center text-xs";
+                    el.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl text-emerald-700 font-semibold text-xs sm:text-sm border border-transparent transition';
+                    circle.className = 'w-6 h-6 rounded-full bg-emerald-200 text-emerald-800 flex items-center justify-center text-xs';
                 } else {
-                    el.className = "flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl text-slate-400 font-semibold text-xs sm:text-sm border border-transparent transition";
-                    circle.className = "w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs";
+                    el.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 p-2 rounded-xl text-slate-400 font-semibold text-xs sm:text-sm border border-transparent transition';
+                    circle.className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs';
                 }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1370,32 +905,6 @@
 
         function closeGuideModal() {
             document.getElementById('guide-modal').classList.add('hidden');
-        }
-
-        function formatTanggalIndo(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            return `${parts[2]} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = { success: 'bg-emerald-800 text-white border-emerald-600', error: 'bg-rose-700 text-white border-rose-500', info: 'bg-slate-800 text-white border-slate-600' };
-            const icons = { success: 'check-circle-2', error: 'alert-circle', info: 'info' };
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold fade-in ${colors[type]}`;
-            toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
         }
     </script>
 </body>
