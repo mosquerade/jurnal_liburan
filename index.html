@@ -1304,25 +1304,105 @@
         }
 
         function renderPersonalHistory() {
-            const container = document.getElementById('personal-history-list');
-            const totalDays = studentJournals.length;
-            const totalTilawah = studentJournals.reduce((sum, item) => sum + (Number(item.tilawahPages) || 0), 0);
-            const totalPrayers = studentJournals.reduce((sum, item) => sum + (Number(item.sholatCount) || 0), 0);
-            const prayerPct = totalDays > 0 ? Math.round((totalPrayers / (totalDays * 5)) * 100) : 0;
+  const container = document.getElementById('personal-history-list');
+  const totalDays = studentJournals.length;
+  const totalTilawah = studentJournals.reduce((sum, item) => sum + (Number(item.tilawahPages) || 0), 0);
+  const totalPrayers = studentJournals.reduce((sum, item) => sum + (Number(item.sholatCount) || 0), 0);
+  const prayerPct = totalDays > 0 ? Math.round((totalPrayers / (totalDays * 5)) * 100) : 0;
 
-            document.getElementById('stat-days').textContent = totalDays;
-            document.getElementById('stat-tilawah').textContent = totalTilawah;
-            document.getElementById('stat-prayer').textContent = prayerPct;
+  document.getElementById('stat-days').textContent = totalDays;
+  document.getElementById('stat-tilawah').textContent = totalTilawah;
+  document.getElementById('stat-prayer').textContent = prayerPct;
 
-            if (studentJournals.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 my-auto">
-                        <p class="font-bold text-sm text-slate-700">Belum Ada Catatan Jurnal</p>
-                        <p class="text-xs text-slate-500 mt-1">Yuk isi jurnal harian pertamamu di formulir samping!</p>
-                    </div>
-                `;
-                return;
-            }
+  if (studentJournals.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 my-auto">
+        <p class="font-bold text-sm text-slate-700">Belum Ada Catatan Jurnal</p>
+        <p class="text-xs text-slate-500 mt-1">Yuk isi jurnal harian pertamamu di formulir samping!</p>
+      </div>
+    `;
+    return;
+  }
+
+  const moodEmojiMap = { 'Senang': '😊', 'Semangat': '🔥', 'Tenang': '😌', 'Lelah': '😴', 'Rindu Pondok': '🕌' };
+
+  container.innerHTML = studentJournals.map(item => {
+    const rawWaktu = item.waktuLabel || item.waktu || item.tanggal;
+    const tanggalTampil = item.waktuLabel
+  ? item.waktuLabel
+  : formatTanggalIndo(item.waktu || item.tanggal);
+
+    return `
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">${escapeHtml(tanggalTampil)}</span>
+          <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">${moodEmojiMap[item.smood] || '😊'} ${escapeHtml(item.mood)}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">Sholat: ${item.sholatCount}/5</span>
+          <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Tilawah: ${item.tilawahPages} Hal ${item.tilawahSurah ? `(${escapeHtml(item.tilawahSurah)})` : ''}</span>
+          ${item.dhuha ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Dhuha</span>` : ''}
+          ${item.birrul ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Bantu Ortu</span>` : ''}
+          ${item.tahajud ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Tahajud</span>` : ''}
+          ${item.witir ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Witir</span>` : ''}
+          ${item.puasaSunnah ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Puasa Sunnah</span>` : ''}
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-slate-100">"${escapeHtml(item.cerita)}"</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function formatTanggalIndo(dateInput) {
+  if (!dateInput) return '-';
+  if (dateInput instanceof Date) {
+    return formatWibDateObject(dateInput, true);
+  }
+
+  const str = String(dateInput).trim().replace(/^'/, '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    const [y, m, d] = str.split('-').map(Number);
+    return formatWibDateObject(new Date(Date.UTC(y, m - 1, d, 0, 0, 0)), false);
+  }
+
+  const idMatch = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:[ T,]+(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?)?/);
+  if (idMatch) {
+    const dd = idMatch[1].padStart(2, '0');
+    const mm = idMatch[2].padStart(2, '0');
+    const yyyy = idMatch[3];
+    const hh = (idMatch[4] || '00').padStart(2, '0');
+    const min = (idMatch[5] || '00').padStart(2, '0');
+    const sec = (idMatch[6] || '00').padStart(2, '0');
+    const hasTime = Boolean(idMatch[4] || idMatch[5]);
+    const parsed = new Date(`${yyyy}-${mm}-${dd}T${hh}:${min}:${sec}+07:00`);
+    if (!isNaN(parsed.getTime())) return formatWibDateObject(parsed, hasTime);
+  }
+
+  const parsed = new Date(str);
+  if (!isNaN(parsed.getTime())) {
+    const hasTime = /[T\s]\d{1,2}:\d{2}/.test(str);
+    return formatWibDateObject(parsed, hasTime);
+  }
+
+  return str;
+}
+
+function formatWibDateObject(dateObj, hasTime) {
+  const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const wib = new Date(dateObj.getTime() + (7 * 60 * 60 * 1000));
+
+  const namaHari = hari[wib.getUTCDay()];
+  const tgl = String(wib.getUTCDate()).padStart(2, '0');
+  const namaBulan = bulan[wib.getUTCMonth()];
+  const thn = wib.getUTCFullYear();
+
+  if (!hasTime) return `${namaHari}, ${tgl} ${namaBulan} ${thn}`;
+
+  const jam = String(wib.getUTCHours()).padStart(2, '0');
+  const menit = String(wib.getUTCMinutes()).padStart(2, '0');
+  return `${namaHari}, ${tgl} ${namaBulan} ${thn} ${jam}.${menit} WIB`;
+}
 
             const moodEmojiMap = { 'Senang': '😊', 'Semangat': '🔥', 'Tenang': '😌', 'Lelah': '😴', 'Rindu Pondok': '🕌' };
 
@@ -1349,7 +1429,6 @@
                 </div>
                 `;
             }).join('');
-        }
 
         function switchView(viewId, stepNumber) {
             ['view-select-student', 'view-verify-pin', 'view-journal-dashboard'].forEach(id => {
